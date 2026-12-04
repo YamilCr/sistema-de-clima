@@ -1,0 +1,248 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-ink: var(--weather-text);
+  --color-soft: var(--weather-muted);
+  --color-accent: var(--weather-accent);
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* Tonos de Academix compartidos por ambos temas. Las variantes de texto
+       y controles mantienen el contraste sobre su superficie correspondiente. */
+    --teal: oklch(55% 0.14 180);
+    --teal-light: oklch(65% 0.14 180);
+    --teal-dark: oklch(48% 0.12 180);
+    --coral: oklch(65% 0.18 40);
+    --coral-light: oklch(72% 0.18 45);
+    --coral-dark: oklch(58% 0.16 38);
+    --weather-canvas: light-dark(oklch(98% 0.005 60), oklch(14% 0.003 60));
+    --weather-surface: light-dark(#fff, oklch(27% 0.006 60));
+    --weather-text: light-dark(oklch(20% 0.004 60), oklch(96% 0.006 60));
+    --weather-muted: light-dark(oklch(45% 0.016 60), oklch(78% 0.016 60));
+    --weather-line: light-dark(oklch(89% 0.014 60), oklch(38% 0.012 60));
+    --weather-accent: light-dark(var(--teal-dark), var(--teal-light));
+    --weather-tint: color-mix(in oklch, var(--weather-accent) 11%, var(--weather-surface));
+    --weather-hover: color-mix(in oklch, var(--weather-accent) 18%, var(--weather-surface));
+    --weather-warning: light-dark(oklch(42% 0.13 40), oklch(83% 0.11 50));
+    --weather-warning-tint: color-mix(in oklch, var(--coral) 11%, var(--weather-surface));
+    --weather-orb: light-dark(var(--coral-light), oklch(93% 0.035 185));
+    --color-speed: 150ms;
+    --hover-speed: 300ms;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--weather-canvas);
+    color: var(--weather-text);
+  }
+
+  :where(button, a, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--weather-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .site-header {
+    border-bottom: 1px solid var(--weather-line);
+    background-color: var(--weather-surface);
+  }
+
+  .page-width {
+    width: min(calc(100% - 2rem), 68rem);
+    margin-inline: auto;
+  }
+
+  .panel {
+    border: 1px solid var(--weather-line);
+    background-color: var(--weather-surface);
+    box-shadow: 0 2px 10px rgb(23 20 16 / 5%);
+  }
+
+  .source-link {
+    color: var(--weather-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .brand-icon,
+  .metric-icon {
+    background-color: var(--weather-tint);
+    color: var(--weather-accent);
+  }
+
+  .search-results > li {
+    border-color: var(--weather-line);
+  }
+
+  .search-option {
+    cursor: pointer;
+  }
+
+  :where(.control-primary, .control-secondary) {
+    border-radius: 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .control-primary {
+    background-color: var(--teal-dark);
+    color: white;
+  }
+
+  .control-primary:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: oklch(43% 0.11 180);
+    box-shadow: 0 3px 16px color-mix(in oklch, var(--teal) 36%, transparent),
+      0 3px 18px color-mix(in oklch, var(--coral) 26%, transparent);
+  }
+
+  .control-secondary,
+  .theme-toggle {
+    border: 1px solid var(--weather-line);
+    background-color: var(--weather-tint);
+    color: var(--weather-accent);
+  }
+
+  .theme-toggle {
+    display: grid;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .control-secondary:hover:not(:disabled, [aria-disabled='true']),
+  .theme-toggle:hover,
+  .search-option:hover {
+    background-color: var(--weather-hover);
+  }
+
+  :where(.control-primary, .control-secondary):is(:disabled, [aria-disabled='true']) {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  .location-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    overflow: hidden;
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border: 1px solid var(--weather-line);
+    border-radius: 1.5rem;
+    background:
+      radial-gradient(ellipse at 7% 0%, color-mix(in oklch, var(--teal) 20%, transparent), transparent 62%),
+      radial-gradient(ellipse at 94% 100%, color-mix(in oklch, var(--coral) 20%, transparent), transparent 60%),
+      var(--weather-surface);
+  }
+
+  .location-hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: linear-gradient(135deg, var(--teal-dark), var(--teal) 25%,
+      var(--coral) 75%, var(--coral-dark));
+    background-position: 0% 50%;
+    background-size: 300% 300%;
+    mask-image: linear-gradient(to bottom, transparent 40%, black);
+    opacity: 0.35;
+    content: '';
+  }
+
+  .location-heading {
+    width: fit-content;
+    background: linear-gradient(135deg, var(--weather-accent), light-dark(var(--coral-dark), var(--coral-light)));
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(2rem, 5.5vw, 4.25rem);
+    font-weight: 750;
+    letter-spacing: -0.055em;
+    line-height: 1.04;
+  }
+
+  .location-art {
+    max-width: 22rem;
+    justify-self: center;
+  }
+
+  .status-notice {
+    border-color: var(--weather-line);
+    background-color: var(--weather-tint);
+    color: var(--weather-text);
+  }
+
+  .status-error,
+  .stale-badge {
+    background-color: var(--weather-warning-tint);
+    color: var(--weather-warning);
+  }
+
+  @media (min-width: 42rem) {
+    .location-hero {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      min-height: 16rem;
+    }
+
+    .location-hero::before {
+      mask-image: linear-gradient(to right, transparent 27%, black);
+    }
+  }
+
+  @media (hover: hover) {
+    .metric-card:hover {
+      box-shadow: 0 14px 30px rgb(23 20 16 / 16%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(body, .site-header, .panel, .status-notice, .control-primary,
+        .control-secondary, .theme-toggle, .search-option) {
+      transition: background-color var(--color-speed) ease, color var(--color-speed) ease,
+        border-color var(--color-speed) ease, box-shadow var(--hover-speed) ease,
+        translate var(--hover-speed) ease;
+    }
+
+    .location-hero::before {
+      /* Recorre la paleta de lado a lado como el degradado de la referencia. */
+      animation: palette-shift 8s ease infinite;
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .metric-card:hover {
+      translate: 0 -6px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .location-heading {
+      background: none;
+      color: CanvasText;
+    }
+  }
+}
+
+@keyframes palette-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
